@@ -1,0 +1,5 @@
+{
+  "name": "Chore Packet",
+  "description": "A gamified chore distribution app inspired by TCG mechanics. Create chore cards with AI art, generate booster packs, and rip them open in 3D to reveal your tasks.",
+  "requestFramePermissions": []
+}
