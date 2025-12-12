@@ -1,42 +1,61 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { CardData } from '../types';
-import { CARD_TEMPLATES, NOISE_SVG_DATA_URI } from '../constants';
+import { CARD_TEMPLATES, NOISE_SVG_DATA_URI, RARITY_STYLES } from '../constants';
 
 interface CardProps {
   data: CardData;
-  index: number; // For stagger animation
+  index: number;
 }
 
-const Card: React.FC<CardProps> = ({ data, index }) => {
-  const templateSrc = CARD_TEMPLATES[data.rarity];
+export const Card: React.FC<CardProps> = ({ data, index }) => {
+  const [hasError, setHasError] = useState(false);
+
+  // 1. Get the exact path defined in constants
+  const frameSrc = CARD_TEMPLATES[data.rarity];
+  
+  // 2. Get style configs
+  const styles = RARITY_STYLES[data.rarity];
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 50, rotateY: 10 }}
       animate={{ opacity: 1, y: 0, rotateY: 0 }}
       transition={{ delay: index * 0.1, duration: 0.5 }}
-      className="relative w-[320px] h-[448px] shrink-0 mx-auto group drop-shadow-2xl"
+      className={`relative w-[320px] h-[448px] shrink-0 mx-auto group drop-shadow-2xl transition-shadow duration-500 ${styles.glow} will-change-transform`}
       style={{ perspective: '1000px' }}
     >
         {/* === LAYER 1: CARD TEMPLATE (FRAME) === */}
-        {/* This acts as the container reference. Everything is absolute relative to this. */}
         <div className="absolute inset-0 z-20 pointer-events-none">
-             <img 
-                src={templateSrc} 
-                alt={`${data.rarity} Frame`} 
-                className="w-full h-full object-contain"
-             />
+             {!hasError ? (
+                 <img 
+                    src={frameSrc} 
+                    alt={`${data.rarity} Frame`} 
+                    className="w-full h-full object-contain"
+                    onError={(e) => {
+                        console.error(`[Card Error] Could not load image at: ${frameSrc}`);
+                        setHasError(true);
+                    }}
+                 />
+             ) : (
+                 // ERROR STATE: Visual Debugger
+                 <div className="w-full h-full border-4 border-red-500 bg-red-100/90 flex flex-col items-center justify-center p-4 text-center z-50">
+                     <span className="text-3xl mb-2">📂</span>
+                     <h3 className="font-bold text-red-600 text-sm uppercase mb-1">Missing File</h3>
+                     <p className="font-mono text-[10px] text-red-800 break-all bg-white p-2 border border-red-200 mb-2">
+                        {frameSrc}
+                     </p>
+                     <div className="text-[10px] text-left bg-white p-2 border border-red-200">
+                        <p className="font-bold mb-1">Please create this folder:</p>
+                        <code className="block bg-slate-100 p-1 mb-2">public/assets/frames/</code>
+                        <p className="font-bold mb-1">And add this file:</p>
+                        <code className="block bg-slate-100 p-1">{data.rarity.toLowerCase()}.png</code>
+                     </div>
+                 </div>
+             )}
         </div>
 
         {/* === LAYER 2: CHARACTER IMAGE === */}
-        {/* Masked exactly over the 'Purple Box' area. 
-            Estimations based on provided visual:
-            Top: ~13%
-            Left: ~8%
-            Width: ~84%
-            Height: ~55% 
-        */}
         <div 
             className="absolute z-10 overflow-hidden bg-slate-200"
             style={{
@@ -44,7 +63,7 @@ const Card: React.FC<CardProps> = ({ data, index }) => {
                 left: '7.5%', 
                 width: '85%', 
                 height: '55.5%',
-                borderRadius: '8px' // Slight rounding to match frame inner corner
+                borderRadius: '8px'
             }}
         >
             <img 
@@ -52,7 +71,6 @@ const Card: React.FC<CardProps> = ({ data, index }) => {
                 alt={data.name} 
                 className="w-full h-full object-cover"
             />
-            {/* Overlay Noise Texture for Riso effect */}
             <div 
                 className="absolute inset-0 opacity-15 pointer-events-none mix-blend-multiply" 
                 style={{ backgroundImage: `url("${NOISE_SVG_DATA_URI}")` }} 
@@ -60,14 +78,11 @@ const Card: React.FC<CardProps> = ({ data, index }) => {
         </div>
 
         {/* === LAYER 3: TEXT OVERLAYS === */}
-        
-        {/* HEADING */}
-        {/* Aligned right of the Rarity Pill. Top area. */}
         <div 
             className="absolute z-30 flex items-center"
             style={{
                 top: '5.5%',
-                left: '32%', // To clear the Rarity Pill graphic
+                left: '32%', 
                 right: '6%',
                 height: '6%'
             }}
@@ -77,8 +92,6 @@ const Card: React.FC<CardProps> = ({ data, index }) => {
             </h3>
         </div>
 
-        {/* DESCRIPTION */}
-        {/* Bottom area below image. Multi-line wrap. */}
         <div 
             className="absolute z-30 overflow-hidden"
             style={{
@@ -92,9 +105,6 @@ const Card: React.FC<CardProps> = ({ data, index }) => {
                 {data.description}
             </p>
         </div>
-
     </motion.div>
   );
 };
-
-export default Card;

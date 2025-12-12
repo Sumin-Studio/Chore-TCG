@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { useStore } from '../services/store';
 import BoosterPack3D from './BoosterPack3D';
-import Card from './Card';
+import { Card } from './Card';
 import { CardData } from '../types';
 import Button from './ui/Button';
 
